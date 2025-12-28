@@ -1,0 +1,46 @@
+version: '3.8'
+services:
+  # Postgres
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: drupaldb
+      POSTGRES_USER: drupaluser
+      POSTGRES_PASSWORD: drupalpassword
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - drupal  
+  # Drupal
+  drupal:
+    image: drupal:latest
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - cms_modules:/var/www/html/modules
+      - cms_profiles:/var/www/html/profiles
+      - cms_themes:/var/www/html/themes
+      - cms_sites:/var/www/html/sites
+    depends_on:
+      - db
+    environment:      
+      DRUPAL_DB_HOST: db
+      DRUPAL_DB_USER: drupaluser
+      DRUPAL_DB_PASSWORD: drupalpassword
+      DRUPAL_DB_NAME: drupaldb
+    networks:
+      - drupal
+# Volumes
+volumes:
+  db_data:
+  cms_modules:
+  cms_profiles:
+  cms_themes:
+  cms_sites:
+networks:
+  drupal:
+    driver: bridge
